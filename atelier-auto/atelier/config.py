@@ -39,13 +39,19 @@ def _parse_ids(raw: str) -> frozenset[int]:
     return frozenset(ids)
 
 
+def _fail(message: str) -> None:
+    """Eroare de configurare: start.bat se oprește (cod 2) în loc să repornească la nesfârșit."""
+    print(f"\n*** {message}\n")
+    raise SystemExit(2)
+
+
 def load_config(env_file: str | os.PathLike | None = None) -> Config:
     load_dotenv(env_file)
     token = os.getenv("TELEGRAM_TOKEN", "").strip()
     if not token:
-        raise SystemExit("Lipsește TELEGRAM_TOKEN în fișierul .env (vezi .env.example).")
+        _fail("Lipsește TELEGRAM_TOKEN în fișierul .env (vezi .env.example).")
     if not os.getenv("ANTHROPIC_API_KEY", "").strip():
-        raise SystemExit("Lipsește ANTHROPIC_API_KEY în fișierul .env (vezi .env.example).")
+        _fail("Lipsește ANTHROPIC_API_KEY în fișierul .env (vezi .env.example).")
 
     data_dir = Path(os.getenv("DATA_DIR", "date")).resolve()
     backup_raw = os.getenv("BACKUP_DIR", "").strip()

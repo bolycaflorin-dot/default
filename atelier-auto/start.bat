@@ -23,9 +23,16 @@ if not exist .env (
 
 :porneste
 venv\Scripts\python -m atelier
+if errorlevel 2 goto :eroare_setari
 echo Botul s-a oprit. Repornesc in 10 secunde... Ctrl+C ca sa opresti.
 timeout /t 10 /nobreak >nul
 goto :porneste
+
+:eroare_setari
+echo.
+echo Corecteaza fisierul .env - vezi mesajul de mai sus - apoi porneste din nou start.bat.
+pause
+exit /b 1
 
 :eroare_python
 echo Nu gasesc Python. Instaleaza Python 3.12+ de pe python.org si bifeaza "Add python.exe to PATH".
