@@ -48,6 +48,16 @@ Comenzi:
 /id – ID-ul tău de Telegram"""
 
 
+def _api_reason(e: Exception) -> str:
+    """Motivul scurt al unei erori API (ex. credit insuficient), fără detalii tehnice."""
+    body = getattr(e, "body", None)
+    if isinstance(body, dict):
+        msg = (body.get("error") or {}).get("message")
+        if msg:
+            return str(msg)[:300]
+    return (getattr(e, "message", None) or type(e).__name__)[:300]
+
+
 class AtelierBot:
     def __init__(self, config: Config):
         self.config = config
@@ -106,8 +116,8 @@ class AtelierBot:
             answer = "⚠️ Cheia API Claude nu e validă. Verifică ANTHROPIC_API_KEY în .env."
         except anthropic.APIStatusError as e:
             log.exception("Eroare API")
-            answer = (f"⚠️ Eroare la serviciul AI ({e.status_code}). "
-                      "Dacă spune ceva de credit, verifică soldul în consola Anthropic.")
+            answer = (f"⚠️ Eroare la serviciul AI ({e.status_code}): {_api_reason(e)}\n"
+                      "Dacă e vorba de credit, verifică soldul în consola Claude (Billing).")
         except anthropic.APIConnectionError:
             answer = "📡 Nu am internet sau serviciul AI nu răspunde. Mai încearcă puțin mai târziu."
         await self._reply(update, answer, self._action_buttons(state))
@@ -209,7 +219,7 @@ class AtelierBot:
             analysis = await self.assistant.analyze_photo(data, media_type, caption)
         except anthropic.APIError as e:
             log.exception("Analiza pozei a eșuat")
-            await msg.reply_text(f"⚠️ Nu am putut citi poza ({type(e).__name__}). Mai încearcă.")
+            await msg.reply_text(f"⚠️ Nu am putut citi poza: {_api_reason(e)}")
             return
 
         if analysis and analysis.tip == "talon" and analysis.talon:
