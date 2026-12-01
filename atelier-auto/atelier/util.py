@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from urllib.parse import quote_plus
+from urllib.parse import quote
 
 # B 123 ABC / B 12 ABC / BH 12 ABC (fără numere provizorii sau speciale)
 _PLATE_RE = re.compile(r"^(B\d{2,3}|[A-Z]{2}\d{2})[A-Z]{3}$")
@@ -51,11 +51,18 @@ def engine_key(marca, model, cod_motor, cilindree_cm3, putere_kw) -> str:
     return "|".join(parts)
 
 
-def parts_search_link(query: str, template: str) -> str | None:
-    """Link de căutare pe site-ul furnizorului, dacă e configurat."""
-    if not template or "{q}" not in template:
+def parts_search_link(code: str | None, template: str) -> str | None:
+    """Link de căutare după cod de piesă pe site-ul furnizorului, dacă e configurat.
+
+    Ex. template "https://www.bardiauto.ro/webshop/cikkszam-kereso/{q}" și cod
+    "8200 768 913" -> ".../cikkszam-kereso/8200768913".
+    """
+    if not code or not template or "{q}" not in template:
         return None
-    return template.replace("{q}", quote_plus(query))
+    clean = re.sub(r"[\s.]", "", code.strip())
+    if not clean:
+        return None
+    return template.replace("{q}", quote(clean, safe="-"))
 
 
 def split_message(text: str, limit: int = 4000) -> list[str]:

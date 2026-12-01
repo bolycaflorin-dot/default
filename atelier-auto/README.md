@@ -71,7 +71,7 @@ Pentru notițe dictate folosește **microfonul de pe tastatură**. Mesajele voca
 
 - Modelul implicit e `claude-opus-5-5`. Pentru cost mai mic pune `CLAUDE_MODEL=claude-sonnet-5-5` în `.env`.
 - Fișa mașinii la căutarea după număr nu folosește AI, deci nu costă nimic.
-- Pentru linkuri directe de căutare pe site-ul furnizorului, pune în `BARDI_SEARCH_URL` adresa de căutare a site-ului, cu `{q}` în locul textului căutat. O găsești căutând ceva pe site și copiind adresa din bara browserului.
+- Linkuri directe Bardi: `BARDI_SEARCH_URL=https://www.bardiauto.ro/webshop/cikkszam-kereso/{q}` (căutare după cod de piesă). Linkul apare doar la piesele pentru care asistentul știe codul OE; pentru restul dă textul de căutat.
 
 ## Backup
 - Automat, zilnic la ora `BACKUP_HOUR` (implicit 20:00): copie a bazei de date (se păstrează ultimele 30) + pozele.

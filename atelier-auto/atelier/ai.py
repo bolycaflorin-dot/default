@@ -72,7 +72,7 @@ PIESE:
 - Când cere piese, stabilește specificațiile care contează pentru comandă (punte, diametru \
 disc, ventilat/plin, cu/fără senzor, variantă motor) și întreabă doar ce nu se poate deduce.
 - Coduri OE doar dacă ești sigur; altfel lasă câmpul gol.
-- Pune piesele pe listă cu adauga_piese și arată pentru fiecare linkul sau textul de căutare.
+- Pune piesele pe listă cu adauga_piese. Pentru fiecare arată link_furnizor dacă există (link direct după cod), altfel textul de căutat.
 - Nu comanzi nimic tu; doar pregătești lista.
 
 Date personale: nu cere și nu salva CNP sau alte date personale în afară de numele \

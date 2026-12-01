@@ -170,8 +170,9 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     },
     {
         "name": "adauga_piese",
-        "description": "Pune piese pe lista de comandă a mașinii. Întoarce și linkuri/texte de "
-                       "căutare la furnizor.",
+        "description": "Pune piese pe lista de comandă a mașinii. Pentru piesele cu cod OE "
+                       "întoarce și link direct de căutare la furnizor; pentru restul, textul "
+                       "de căutat.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -184,7 +185,9 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                             "denumire": {"type": "string", "description": "ex. 'Discuri frână față'"},
                             "detalii": {"type": "string",
                                         "description": "Specificații: diametru, ventilat, punte..."},
-                            "cod_oe": {"type": "string", "description": "Doar dacă e sigur."},
+                            "cod_oe": {"type": "string",
+                                       "description": "Codul OE/original al piesei, doar dacă "
+                                                      "ești sigur (din el se face linkul)."},
                             "text_cautare": {"type": "string",
                                              "description": "Ce să caute la furnizor, ex. "
                                                             "'disc frana fata Logan 1.5 dCi 259'"},
@@ -348,9 +351,10 @@ class ToolBox:
         ids = self.db.add_parts(v["id"], piese)
         out = []
         for pid, p in zip(ids, [p for p in piese if (p.get("denumire") or "").strip()]):
-            q = p.get("text_cautare") or p["denumire"]
-            out.append({"id": pid, "denumire": p["denumire"], "text_cautare": q,
-                        "link": parts_search_link(q, self.parts_url_template)})
+            out.append({"id": pid, "denumire": p["denumire"],
+                        "text_cautare": p.get("text_cautare") or p["denumire"],
+                        "link_furnizor": parts_search_link(p.get("cod_oe"),
+                                                           self.parts_url_template)})
         return {"ok": True, "piese": out}
 
     def piese_de_comandat(self, state: ChatState, args: dict):

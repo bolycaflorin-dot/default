@@ -44,9 +44,10 @@ def test_vin():
 
 
 def test_links_and_split():
-    assert parts_search_link("disc frana", "") is None
-    assert parts_search_link("disc frana fata", "https://x.ro/s?q={q}") == \
-        "https://x.ro/s?q=disc+frana+fata"
+    assert parts_search_link("8200768913", "") is None
+    assert parts_search_link(None, "https://x.ro/c/{q}") is None
+    assert parts_search_link("8200 768.913", "https://x.ro/c/{q}") == "https://x.ro/c/8200768913"
+    assert parts_search_link("AST-5129", "https://x.ro/c/{q}") == "https://x.ro/c/AST-5129"
     long = "\n".join(f"linia {i} " + "x" * 50 for i in range(200))
     chunks = split_message(long, 1000)
     assert all(len(c) <= 1000 for c in chunks)
@@ -128,7 +129,7 @@ def test_backup(db, tmp_path):
 # --------------------------------------------------------------- tools
 def test_toolbox_flow(db):
     vid, _ = db.upsert_vehicle(LOGAN)
-    tb = ToolBox(db, "https://furnizor.ro/cauta?q={q}")
+    tb = ToolBox(db, "https://furnizor.ro/cauta/{q}")
     st = ChatState()
 
     out, err = tb.run("selecteaza_vehicul", st, {"vehicul_id": vid})
@@ -143,13 +144,17 @@ def test_toolbox_flow(db):
     assert not err and st.ui_actions and st.ui_actions[0][0] == "confirm_tehnic"
 
     out, err = tb.run("adauga_piese", st, {"vehicul_id": vid, "piese": [
+        {"denumire": "Filtru ulei", "text_cautare": "filtru ulei logan", "cod_oe": "8200768913"},
         {"denumire": "Discuri față", "text_cautare": "disc frana fata logan"},
         {"denumire": "", "text_cautare": "gol"}]})
     piese = json.loads(out)["piese"]
-    assert len(piese) == 1 and piese[0]["link"].endswith("disc+frana+fata+logan")
+    assert len(piese) == 2
+    assert piese[0]["link_furnizor"] == "https://furnizor.ro/cauta/8200768913"
+    assert piese[1]["link_furnizor"] is None
 
-    out, err = tb.run("marcheaza_piese", st, {"piese_ids": [piese[0]["id"]], "status": "comandat"})
-    assert json.loads(out)["actualizate"] == 1
+    out, err = tb.run("marcheaza_piese", st, {"piese_ids": [p["id"] for p in piese],
+                                               "status": "comandat"})
+    assert json.loads(out)["actualizate"] == 2
     assert json.loads(tb.run("piese_de_comandat", st, {})[0])["piese"] == []
 
     out, err = tb.run("noteaza_rezolvare", st, {"vehicul_id": vid, "cod": "P2002",
